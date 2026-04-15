@@ -6,6 +6,7 @@ import { registerHealthRoute } from './routes/health.js';
 import { registerSetupRoutes } from './routes/setup.js';
 import { registerHomeRoutes } from './routes/home.js';
 import { registerChatRoute } from './routes/chat.js';
+import { registerDumpRoute } from './routes/dump.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -21,6 +22,7 @@ registerHealthRoute(app);
 registerSetupRoutes(app);
 registerHomeRoutes(app);
 registerChatRoute(app);
+registerDumpRoute(app);
 
 if (isProd) {
   await app.register(fastifyStatic, {
