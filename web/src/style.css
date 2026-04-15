@@ -173,15 +173,20 @@ body {
 
 .task {
   display: grid;
-  grid-template-columns: 28px 1fr;
-  align-items: baseline;
+  grid-template-columns: 22px 22px 1fr;
+  column-gap: 12px;
+  align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  cursor: pointer;
   transition: opacity 0.15s ease;
+  overflow: hidden;
 }
-.task:hover {
-  opacity: 0.6;
+.task-body {
+  cursor: pointer;
+  display: contents;
+}
+.task-body:hover .task-title {
+  opacity: 0.65;
 }
 .task-num {
   font-family: var(--font-mono);
@@ -191,12 +196,145 @@ body {
 .task-title {
   font-size: 16px;
   color: var(--fg);
+  transition: opacity 0.15s ease;
 }
 
 .empty {
   color: var(--muted);
   font-size: 14px;
   padding: 12px 0;
+}
+
+/* check circle — shared on home + today */
+.check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  position: relative;
+  align-self: center;
+}
+.check.prio-dringend { border-color: var(--accent); }
+.check.prio-wichtig  { border-color: var(--accent-warm); }
+.check.prio-nice     { border-color: var(--muted); }
+.check:hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.check.checked {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.check.checked::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* row fade/collapse when checked */
+.row-checking {
+  animation: row-fade 420ms ease forwards;
+  pointer-events: none;
+}
+@keyframes row-fade {
+  0%   { opacity: 1; transform: translateX(0); }
+  40%  { opacity: 0.5; transform: translateX(6px); }
+  100% { opacity: 0; transform: translateX(24px); max-height: 0; padding-top: 0; padding-bottom: 0; border-color: transparent; }
+}
+
+/* pull-to-refresh indicator */
+.pull-indicator {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: calc(var(--pull-progress, 0) * 0.9 + 0.1);
+  transition: transform 0.2s ease;
+}
+.pull-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  border-top-color: transparent;
+}
+.pull-indicator.spinning .pull-dot {
+  animation: pull-spin 700ms linear infinite;
+}
+@keyframes pull-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* toast — bottom center */
+#carlo-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--fg) 25%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  white-space: nowrap;
+}
+.toast.toast-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast.toast-out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.toast-label {
+  font-weight: 400;
+  opacity: 0.9;
+}
+.toast-undo {
+  background: transparent;
+  border: none;
+  color: var(--accent-warm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  letter-spacing: 0.01em;
+}
+.toast-undo:hover {
+  opacity: 0.85;
 }
 
 /* today drawer */
@@ -242,34 +380,23 @@ body {
 
 .task-line {
   display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 10px;
-  align-items: baseline;
+  grid-template-columns: 22px 1fr;
+  column-gap: 14px;
+  align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  cursor: pointer;
   transition: opacity 0.15s ease;
+  overflow: hidden;
 }
-.task-line:hover { opacity: 0.6; }
-
-.task-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-  justify-self: center;
-  transform: translateY(-1px);
-}
-.task-dot.prio-dringend { background: var(--accent); }
-.task-dot.prio-wichtig  { background: var(--accent-warm); }
-.task-dot.prio-nice     { background: var(--muted); }
-
-.task-body {
+.task-line-body {
   font-size: 15px;
   line-height: 1.45;
   color: var(--fg);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
 }
-.task-body .muted {
+.task-line-body:hover { opacity: 0.6; }
+.task-line-body .muted {
   color: var(--muted);
   font-size: 13px;
 }

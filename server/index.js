@@ -7,6 +7,7 @@ import { registerSetupRoutes } from './routes/setup.js';
 import { registerHomeRoutes } from './routes/home.js';
 import { registerChatRoute } from './routes/chat.js';
 import { registerDumpRoute } from './routes/dump.js';
+import { registerTasksRoutes } from './routes/tasks.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -18,11 +19,18 @@ const app = Fastify({
   },
 });
 
+// accept text/plain for navigator.sendBeacon fallbacks
+app.addContentTypeParser('text/plain', { parseAs: 'string' }, (req, body, done) => {
+  try { done(null, body ? JSON.parse(body) : {}); }
+  catch (err) { done(err); }
+});
+
 registerHealthRoute(app);
 registerSetupRoutes(app);
 registerHomeRoutes(app);
 registerChatRoute(app);
 registerDumpRoute(app);
+registerTasksRoutes(app);
 
 if (isProd) {
   await app.register(fastifyStatic, {

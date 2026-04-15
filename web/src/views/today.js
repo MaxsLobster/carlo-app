@@ -1,5 +1,9 @@
-// today view — alle termine, fristen, aufgaben auf einen blick.
-// jede zeile tapbar → öffnet chat mit vorformulierter frage.
+// today view — alle termine, fristen, aufgaben.
+// Pull-to-refresh + check-off + undo toast.
+
+import { queueComplete, cancelPending } from '../lib/taskComplete.js';
+import { showUndoToast } from '../lib/toast.js';
+import { wirePullToRefresh } from '../lib/pullToRefresh.js';
 
 const USER_KEY = 'carlo.user';
 
@@ -24,6 +28,12 @@ export async function renderToday(root) {
     renderHome(root);
   });
 
+  wirePullToRefresh(root, () => loadAndRender(root, user));
+
+  await loadAndRender(root, user);
+}
+
+async function loadAndRender(root, user) {
   try {
     const res = await fetch(`/api/today?user=${encodeURIComponent(user)}`);
     if (!res.ok) throw new Error('today fetch failed');
@@ -36,7 +46,7 @@ export async function renderToday(root) {
       renderSection('offene aufgaben', data.aufgaben, renderTaskLine),
     ].join('');
 
-    // wire taps → open chat with a preformulated question
+    // wire fristen taps → chat
     content.querySelectorAll('[data-prompt]').forEach((el) => {
       el.addEventListener('click', async () => {
         const prompt = el.getAttribute('data-prompt');
@@ -44,10 +54,72 @@ export async function renderToday(root) {
         renderChat(root, { initialPrompt: prompt });
       });
     });
+
+    // wire task-line checks + body taps
+    content.querySelectorAll('[data-task-row]').forEach((row) => {
+      const title = row.getAttribute('data-task-title');
+      const check = row.querySelector('.check');
+      const body = row.querySelector('[data-task-line-body]');
+      const prompt = body.getAttribute('data-prompt');
+
+      body.addEventListener('click', async () => {
+        const { renderChat } = await import('./chat.js');
+        renderChat(root, { initialPrompt: prompt });
+      });
+
+      check.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleTaskCheck(root, row, title, user);
+      });
+    });
   } catch (err) {
     root.querySelector('[data-content]').innerHTML =
       `<p class="empty">Carlo konnte die Daten nicht laden.</p>`;
   }
+}
+
+function handleTaskCheck(root, row, title, user) {
+  const check = row.querySelector('.check');
+  check.classList.add('checked');
+
+  const rowHTML = row.outerHTML;
+  const rowParent = row.parentElement;
+  const rowNextSibling = row.nextSibling;
+
+  requestAnimationFrame(() => row.classList.add('row-checking'));
+  setTimeout(() => row.remove(), 420);
+
+  queueComplete(title, {});
+
+  showUndoToast(title, {
+    onUndo: () => {
+      cancelPending(title);
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = rowHTML;
+      const restored = wrapper.firstElementChild;
+      if (rowNextSibling && rowNextSibling.parentElement === rowParent) {
+        rowParent.insertBefore(restored, rowNextSibling);
+      } else {
+        rowParent.appendChild(restored);
+      }
+      rewireTaskRow(root, restored, title, user);
+    },
+  });
+}
+
+function rewireTaskRow(root, row, title, user) {
+  const check = row.querySelector('.check');
+  const body = row.querySelector('[data-task-line-body]');
+  const prompt = body.getAttribute('data-prompt');
+  check.classList.remove('checked');
+  body.addEventListener('click', async () => {
+    const { renderChat } = await import('./chat.js');
+    renderChat(root, { initialPrompt: prompt });
+  });
+  check.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleTaskCheck(root, row, title, user);
+  });
 }
 
 function renderSection(label, items, lineFn) {
@@ -86,8 +158,6 @@ function renderFristLine(f) {
 }
 
 function renderTaskLine(t) {
-  const prio = (t.prioritaet || '').slice(0, 2);
-  const prioClass = prio === '🔴' ? 'prio-dringend' : prio === '🟡' ? 'prio-wichtig' : 'prio-nice';
   const title = escapeHtml(t.title);
   const prompt = `Erzähl mir mehr zu „${t.title}"`;
   const meta = [];
@@ -96,11 +166,18 @@ function renderTaskLine(t) {
   const metaStr = meta.length ? `<span class="muted"> · ${escapeHtml(meta.join(' · '))}</span>` : '';
 
   return `
-    <div class="task-line" data-prompt="${escapeAttr(prompt)}">
-      <span class="task-dot ${prioClass}"></span>
-      <span class="task-body">${title}${metaStr}</span>
+    <div class="task-line" data-task-row data-task-title="${escapeAttr(t.title)}">
+      <button type="button" class="check ${prioClass(t.prioritaet)}" aria-label="erledigen"></button>
+      <span class="task-line-body" data-task-line-body data-prompt="${escapeAttr(prompt)}">${title}${metaStr}</span>
     </div>
   `;
+}
+
+function prioClass(prio) {
+  const head = (prio || '').slice(0, 2);
+  if (head === '🔴') return 'prio-dringend';
+  if (head === '🟡') return 'prio-wichtig';
+  return 'prio-nice';
 }
 
 function escapeHtml(str) {
