@@ -1,17 +1,21 @@
-// home view — linear-schwarz
-// scaffold stub: briefing + input + 3 task placeholders.
-// live data wiring lands in milestone 3.
+// home view — linear-schwarz, warm
+// loads live data from /api/home
 
-export function renderHome(root) {
+const USER_KEY = 'carlo.user';
+
+export async function renderHome(root) {
+  const user = localStorage.getItem(USER_KEY) || 'max';
+
+  // skeleton first — no layout shift later
   root.innerHTML = `
     <header class="topbar">
-      <span class="user" data-user-switch>max.</span>
+      <span class="user" data-user-switch>${user}.</span>
       <span class="dot" aria-hidden="true"></span>
     </header>
 
     <p class="briefing">
-      <span class="hello">Guten Morgen, Max.</span>
-      Heute · <span data-briefing>lädt…</span>
+      <span class="hello" data-greeting>Einen Moment…</span>
+      <span data-briefing class="briefing-line"></span>
     </p>
 
     <form class="input-wrap" data-chat-form>
@@ -28,9 +32,56 @@ export function renderHome(root) {
 
     <p class="today-label">für heute</p>
     <div data-tasks>
-      <div class="task"><span class="task-num">01</span><span class="task-title">Mit Valerie das Dachs-Buch lesen</span></div>
-      <div class="task"><span class="task-num">02</span><span class="task-title">Mealprep-System einführen</span></div>
-      <div class="task"><span class="task-num">03</span><span class="task-title">Anna-Onboarding für Carlo</span></div>
+      <p class="empty">lädt…</p>
     </div>
   `;
+
+  // wire user switch
+  root.querySelector('[data-user-switch]').addEventListener('click', () => {
+    const next = user === 'max' ? 'anna' : 'max';
+    localStorage.setItem(USER_KEY, next);
+    renderHome(root);
+  });
+
+  // fetch data
+  try {
+    const res = await fetch(`/api/home?user=${encodeURIComponent(user)}`);
+    if (!res.ok) throw new Error('home fetch failed');
+    const data = await res.json();
+
+    root.querySelector('[data-greeting]').textContent = data.greeting;
+    root.querySelector('[data-briefing]').textContent = data.briefing.line;
+
+    const tasksEl = root.querySelector('[data-tasks]');
+    if (!data.tasks || data.tasks.length === 0) {
+      tasksEl.innerHTML = `<p class="empty">Nichts Dringendes. Genieß den Tag.</p>`;
+      return;
+    }
+
+    tasksEl.innerHTML = data.tasks.map((task, i) => `
+      <div class="task" data-task-title="${escapeHtml(task.title)}">
+        <span class="task-num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="task-title">${escapeHtml(task.title)}</span>
+      </div>
+    `).join('');
+
+    // task click → pre-filled prompt (chat wiring comes in milestone 4)
+    tasksEl.querySelectorAll('.task').forEach((el) => {
+      el.addEventListener('click', () => {
+        const title = el.getAttribute('data-task-title');
+        const input = root.querySelector('[data-chat-form] input');
+        input.value = `Erzähl mir mehr zu „${title}"`;
+        input.focus();
+      });
+    });
+  } catch (err) {
+    root.querySelector('[data-greeting]').textContent = 'Hallo.';
+    root.querySelector('[data-briefing]').textContent = 'Carlo konnte die Daten nicht laden.';
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
 }

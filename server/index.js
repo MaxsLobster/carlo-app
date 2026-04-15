@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerHealthRoute } from './routes/health.js';
 import { registerSetupRoutes } from './routes/setup.js';
+import { registerHomeRoutes } from './routes/home.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -17,6 +18,7 @@ const app = Fastify({
 
 registerHealthRoute(app);
 registerSetupRoutes(app);
+registerHomeRoutes(app);
 
 if (isProd) {
   await app.register(fastifyStatic, {
