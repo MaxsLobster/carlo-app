@@ -4,6 +4,13 @@ import { renderOnboarding } from './views/onboarding.js';
 
 const app = document.getElementById('app');
 
+// register service worker in production — skip during vite dev so HMR stays clean
+if ('serviceWorker' in navigator && !import.meta.env.DEV) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
 async function boot() {
   try {
     const res = await fetch('/api/setup/status');

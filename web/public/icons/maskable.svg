@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- maskable: outer 20% can be cropped by the OS, keep content in inner 60% -->
+  <rect width="512" height="512" fill="#faf8f4"/>
+  <text
+    x="256"
+    y="330"
+    font-family="Charter, 'Iowan Old Style', Georgia, serif"
+    font-size="260"
+    font-weight="400"
+    text-anchor="middle"
+    fill="#1c1a17"
+  >c</text>
+</svg>
