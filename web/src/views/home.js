@@ -10,8 +10,8 @@ export function renderHome(root) {
     </header>
 
     <p class="briefing">
-      <strong>guten morgen.</strong><br />
-      heute · <span class="muted">lädt…</span>
+      <span class="hello">Guten Morgen, Max.</span>
+      Heute · <span data-briefing>lädt…</span>
     </p>
 
     <form class="input-wrap" data-chat-form>
@@ -26,11 +26,11 @@ export function renderHome(root) {
       <button type="button" class="mic" aria-label="sprechen">◉</button>
     </form>
 
-    <p class="today-label">heute</p>
+    <p class="today-label">für heute</p>
     <div data-tasks>
-      <div class="task"><span class="task-num">01</span><span class="task-title">mit valerie buch lesen</span></div>
-      <div class="task"><span class="task-num">02</span><span class="task-title">mealprep einführen</span></div>
-      <div class="task"><span class="task-num">03</span><span class="task-title">anna-onboarding für carlo</span></div>
+      <div class="task"><span class="task-num">01</span><span class="task-title">Mit Valerie das Dachs-Buch lesen</span></div>
+      <div class="task"><span class="task-num">02</span><span class="task-title">Mealprep-System einführen</span></div>
+      <div class="task"><span class="task-num">03</span><span class="task-title">Anna-Onboarding für Carlo</span></div>
     </div>
   `;
 }
