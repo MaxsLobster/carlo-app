@@ -2,6 +2,7 @@
 // loads live data from /api/home
 
 import { renderChat } from './chat.js';
+import { renderToday } from './today.js';
 
 const USER_KEY = 'carlo.user';
 
@@ -12,7 +13,7 @@ export async function renderHome(root) {
   root.innerHTML = `
     <header class="topbar">
       <span class="user" data-user-switch>${user}.</span>
-      <span class="dot" aria-hidden="true"></span>
+      <span class="today-chip" data-open-today>heute ↓</span>
     </header>
 
     <p class="briefing">
@@ -44,6 +45,12 @@ export async function renderHome(root) {
     localStorage.setItem(USER_KEY, next);
     renderHome(root);
   });
+
+  // wire today chip + swipedown
+  root.querySelector('[data-open-today]').addEventListener('click', () => {
+    renderToday(root);
+  });
+  wireSwipeDown(root, () => renderToday(root));
 
   // wire main input → opens chat with that prompt
   const form = root.querySelector('[data-chat-form]');
@@ -102,4 +109,31 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
+}
+
+// Pull-down from top to reveal the Heute drawer.
+// Fires when the user drags >80px downward while at the top of the page.
+function wireSwipeDown(root, onTrigger) {
+  let startY = null;
+  let active = false;
+
+  const onTouchStart = (e) => {
+    if (window.scrollY > 0) return;
+    startY = e.touches[0].clientY;
+    active = true;
+  };
+  const onTouchMove = (e) => {
+    if (!active || startY == null) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 80) {
+      active = false;
+      startY = null;
+      onTrigger();
+    }
+  };
+  const onTouchEnd = () => { active = false; startY = null; };
+
+  root.addEventListener('touchstart', onTouchStart, { passive: true });
+  root.addEventListener('touchmove', onTouchMove, { passive: true });
+  root.addEventListener('touchend', onTouchEnd, { passive: true });
 }

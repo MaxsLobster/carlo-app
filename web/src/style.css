@@ -81,6 +81,19 @@ body {
   background: var(--muted);
 }
 
+.today-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+.today-chip:hover {
+  opacity: 0.7;
+}
+
 /* briefing — warm, persönlich */
 .briefing {
   color: var(--muted);
@@ -184,6 +197,81 @@ body {
   color: var(--muted);
   font-size: 14px;
   padding: 12px 0;
+}
+
+/* today drawer */
+.today-headline {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 8px 0 32px;
+}
+
+.today-section {
+  margin-bottom: 40px;
+}
+
+.frist-line {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.frist-line:hover { opacity: 0.6; }
+
+.frist-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-warm);
+}
+.frist-what {
+  font-size: 16px;
+  color: var(--fg);
+  line-height: 1.4;
+}
+.frist-what .muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.task-line {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.task-line:hover { opacity: 0.6; }
+
+.task-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  justify-self: center;
+  transform: translateY(-1px);
+}
+.task-dot.prio-dringend { background: var(--accent); }
+.task-dot.prio-wichtig  { background: var(--accent-warm); }
+.task-dot.prio-nice     { background: var(--muted); }
+
+.task-body {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fg);
+}
+.task-body .muted {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* chat — keine bubbles, nur textblöcke */
