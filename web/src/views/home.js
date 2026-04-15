@@ -1,6 +1,8 @@
 // home view — linear-schwarz, warm
 // loads live data from /api/home
 
+import { renderChat } from './chat.js';
+
 const USER_KEY = 'carlo.user';
 
 export async function renderHome(root) {
@@ -43,6 +45,24 @@ export async function renderHome(root) {
     renderHome(root);
   });
 
+  // wire main input → opens chat with that prompt
+  const form = root.querySelector('[data-chat-form]');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = form.elements.namedItem('prompt').value.trim();
+    if (!text) return;
+    renderChat(root, { initialPrompt: text });
+  });
+
+  // mic on home: fills the input and submits. uses dynamic import to share wiring.
+  const micBtn = form.querySelector('.mic');
+  micBtn.addEventListener('click', async () => {
+    const input = form.elements.namedItem('prompt');
+    input.focus();
+    // Simple: on home we just open the chat view and let its mic do the work.
+    renderChat(root, { initialPrompt: '' });
+  });
+
   // fetch data
   try {
     const res = await fetch(`/api/home?user=${encodeURIComponent(user)}`);
@@ -65,13 +85,11 @@ export async function renderHome(root) {
       </div>
     `).join('');
 
-    // task click → pre-filled prompt (chat wiring comes in milestone 4)
+    // task click → open chat with pre-filled question
     tasksEl.querySelectorAll('.task').forEach((el) => {
       el.addEventListener('click', () => {
         const title = el.getAttribute('data-task-title');
-        const input = root.querySelector('[data-chat-form] input');
-        input.value = `Erzähl mir mehr zu „${title}"`;
-        input.focus();
+        renderChat(root, { initialPrompt: `Erzähl mir mehr zu „${title}"` });
       });
     });
   } catch (err) {

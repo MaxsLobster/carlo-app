@@ -6,7 +6,8 @@
   --fg: #1c1a17;
   --muted: #9b9388;
   --line: #ece6d8;
-  --accent: #c06b3f;        /* warme terrakotta-note, sparsam */
+  --accent: #527a84;         /* sanftes petrol, primärer akzent */
+  --accent-warm: #c9a24e;    /* sanftes senfgelb, für nummern/kleine highlights */
   --radius: 0;
 
   --font-serif: "New York", "Charter", "Iowan Old Style", Georgia, serif;
@@ -20,7 +21,8 @@
     --fg: #f2ede3;
     --muted: #7a7367;
     --line: #2a241c;
-    --accent: #e88a5a;
+    --accent: #6fa0ad;
+    --accent-warm: #dbb866;
   }
 }
 
@@ -134,9 +136,16 @@ body {
   cursor: pointer;
   padding: 4px;
   line-height: 1;
+  transition: color 0.15s ease;
 }
-.mic:hover {
-  color: var(--fg);
+.mic:hover,
+.mic.active {
+  color: var(--accent);
+}
+
+.input-wrap:focus-within {
+  border-top-color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 /* today section */
@@ -164,7 +173,7 @@ body {
 .task-num {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--accent-warm);
 }
 .task-title {
   font-size: 16px;
@@ -175,6 +184,62 @@ body {
   color: var(--muted);
   font-size: 14px;
   padding: 12px 0;
+}
+
+/* chat — keine bubbles, nur textblöcke */
+.chat-stream {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px 0 32px;
+  min-height: 0;
+}
+
+.msg {
+  max-width: 85%;
+  font-size: 17px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg-user {
+  align-self: flex-end;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  text-align: right;
+  padding-left: 15%;
+}
+
+.msg-carlo {
+  align-self: flex-start;
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: -0.005em;
+}
+
+.msg-carlo .cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+.chat-input {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  margin-bottom: 24px;
+  z-index: 5;
 }
 
 /* onboarding */
@@ -205,7 +270,7 @@ body {
 }
 .onboarding-card .lead strong {
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 .onboarding-card form {
   display: flex;
