@@ -10,6 +10,13 @@ import { wirePullToRefresh } from '../lib/pullToRefresh.js';
 const USER_KEY = 'carlo.user';
 
 export async function renderHome(root) {
+  // ?u=anna sets + persists the user on first open
+  const params = new URLSearchParams(window.location.search);
+  const urlUser = params.get('u');
+  if (urlUser && ['max', 'anna'].includes(urlUser.toLowerCase())) {
+    localStorage.setItem(USER_KEY, urlUser.toLowerCase());
+    history.replaceState(null, '', '/'); // clean URL after persisting
+  }
   const user = localStorage.getItem(USER_KEY) || 'max';
 
   root.innerHTML = `
