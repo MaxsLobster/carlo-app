@@ -178,16 +178,40 @@ function wireRowEvents(root, row, title, tasks, user) {
   });
 }
 
+const BRIEFING_DISMISSED_KEY = 'carlo.briefing.dismissed';
+
+function isBriefingDismissedToday() {
+  const val = localStorage.getItem(BRIEFING_DISMISSED_KEY);
+  if (!val) return false;
+  const today = new Date().toDateString();
+  return val === today;
+}
+
+function dismissBriefing() {
+  localStorage.setItem(BRIEFING_DISMISSED_KEY, new Date().toDateString());
+}
+
 function renderBriefing(root, text) {
   const el = root.querySelector('[data-briefing]');
   if (!text) {
     el.innerHTML = `<p class="hello">Hallo.</p>`;
     return;
   }
-  // First line = greeting (rendered big), rest = briefing body
+
   const lines = text.split('\n');
   const greetLine = lines[0] || 'Hallo.';
   const bodyLines = lines.slice(1).filter((_, i) => !(i === 0 && lines[1] === ''));
+
+  // Already dismissed today → show only the greeting
+  if (isBriefingDismissedToday()) {
+    el.innerHTML = `<p class="hello">${escapeHtml(greetLine)}</p>
+      <button class="briefing-reopen" data-reopen>Briefing nochmal zeigen</button>`;
+    el.querySelector('[data-reopen]').addEventListener('click', () => {
+      localStorage.removeItem(BRIEFING_DISMISSED_KEY);
+      renderBriefing(root, text);
+    });
+    return;
+  }
 
   let html = `<p class="hello">${escapeHtml(greetLine)}</p>`;
   if (bodyLines.length > 0) {
@@ -195,8 +219,23 @@ function renderBriefing(root, text) {
       if (l.trim() === '') return '<div class="briefing-gap"></div>';
       return `<p class="briefing-line">${escapeHtml(l)}</p>`;
     }).join('')}</div>`;
+    html += `<button class="briefing-dismiss" data-dismiss>OK</button>`;
   }
   el.innerHTML = html;
+
+  const btn = el.querySelector('[data-dismiss]');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      dismissBriefing();
+      // Collapse briefing to just the greeting
+      const body = el.querySelector('.briefing-body');
+      if (body) body.classList.add('briefing-collapsing');
+      btn.remove();
+      setTimeout(() => {
+        renderBriefing(root, text);
+      }, 300);
+    });
+  }
 }
 
 function prioClass(prio) {

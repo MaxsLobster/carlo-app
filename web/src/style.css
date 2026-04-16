@@ -122,6 +122,42 @@ body {
   height: 10px;
 }
 
+.briefing-dismiss {
+  margin-top: 16px;
+  border: none;
+  background: var(--line);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 7px 20px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s ease;
+}
+.briefing-dismiss:hover { opacity: 0.7; }
+
+.briefing-reopen {
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+.briefing-reopen:hover { color: var(--accent); }
+
+.briefing-collapsing {
+  animation: briefing-collapse 300ms ease forwards;
+  overflow: hidden;
+}
+@keyframes briefing-collapse {
+  from { max-height: 600px; opacity: 1; }
+  to { max-height: 0; opacity: 0; }
+}
+
 /* input area */
 .input-wrap {
   border-top: 1px solid var(--line);
