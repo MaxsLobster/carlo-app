@@ -94,25 +94,32 @@ body {
   opacity: 0.7;
 }
 
-/* briefing — warm, persönlich */
-.briefing {
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.45;
-  margin-bottom: 56px;
+/* briefing — wellness-hotel-concierge */
+.briefing-full {
+  margin-bottom: 40px;
   min-height: 52px;
 }
-.briefing .hello {
-  display: block;
+.briefing-full .hello {
   font-family: var(--font-serif);
   font-size: 26px;
   font-weight: 400;
   color: var(--fg);
   letter-spacing: -0.01em;
-  margin-bottom: 4px;
+  margin: 0 0 16px;
 }
-.briefing .briefing-line {
-  display: block;
+.briefing-body {
+  display: flex;
+  flex-direction: column;
+}
+.briefing-line {
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 2px 0;
+}
+.briefing-gap {
+  height: 10px;
 }
 
 /* input area */

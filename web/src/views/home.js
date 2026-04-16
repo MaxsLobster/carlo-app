@@ -25,10 +25,9 @@ export async function renderHome(root) {
       <span class="today-chip" data-open-today>heute ↓</span>
     </header>
 
-    <p class="briefing">
-      <span class="hello" data-greeting>Einen Moment…</span>
-      <span data-briefing class="briefing-line"></span>
-    </p>
+    <div class="briefing-full" data-briefing>
+      <p class="hello">Einen Moment…</p>
+    </div>
 
     <form class="input-wrap" data-chat-form>
       <input
@@ -84,13 +83,11 @@ async function loadAndRender(root, user) {
     if (!res.ok) throw new Error('home fetch failed');
     const data = await res.json();
 
-    root.querySelector('[data-greeting]').textContent = data.greeting;
-    root.querySelector('[data-briefing]').textContent = data.briefing.line;
-
+    renderBriefing(root, data.briefingFull);
     renderTaskList(root, data.tasks, user);
   } catch (err) {
-    root.querySelector('[data-greeting]').textContent = 'Hallo.';
-    root.querySelector('[data-briefing]').textContent = 'Carlo konnte die Daten nicht laden.';
+    const el = root.querySelector('[data-briefing]');
+    el.innerHTML = `<p class="hello">Hallo.</p><p class="briefing-line">Carlo konnte die Daten nicht laden.</p>`;
   }
 }
 
@@ -179,6 +176,27 @@ function wireRowEvents(root, row, title, tasks, user) {
     e.stopPropagation();
     handleCheck(root, row, title, tasks, user);
   });
+}
+
+function renderBriefing(root, text) {
+  const el = root.querySelector('[data-briefing]');
+  if (!text) {
+    el.innerHTML = `<p class="hello">Hallo.</p>`;
+    return;
+  }
+  // First line = greeting (rendered big), rest = briefing body
+  const lines = text.split('\n');
+  const greetLine = lines[0] || 'Hallo.';
+  const bodyLines = lines.slice(1).filter((_, i) => !(i === 0 && lines[1] === ''));
+
+  let html = `<p class="hello">${escapeHtml(greetLine)}</p>`;
+  if (bodyLines.length > 0) {
+    html += `<div class="briefing-body">${bodyLines.map((l) => {
+      if (l.trim() === '') return '<div class="briefing-gap"></div>';
+      return `<p class="briefing-line">${escapeHtml(l)}</p>`;
+    }).join('')}</div>`;
+  }
+  el.innerHTML = html;
 }
 
 function prioClass(prio) {
